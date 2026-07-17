@@ -40,7 +40,7 @@ contract ABIEncoderDemo {
      * @return positionId position id
      * @return encodeData all data encode
      */
-    function tradingPosition(address user, address tokenIn, address tokenOut, uint256 amountIn, uint256 minAmountOut)
+    function encodeTradingPosition(address user, address tokenIn, address tokenOut, uint256 amountIn, uint256 minAmountOut)
         external
         view
         returns (bytes32 positionId, bytes memory encodeData)
