@@ -59,31 +59,31 @@ contract ABIEncoderDemo {
     /**
      * @dev Encodes data for swap on Dex
      * @param path Array tokens for the swap
-     * @param amount Array amount of token path
+     * @param amounts Array amount of token path
      * @param deadline Transaction deadline
      * @return swapData encode SwapData
      */
-    function encodeSwapData(address[] calldata path, address[] calldata amount, uint256 deadline)
+    function encodeSwapData(address[] calldata path, uint256[] calldata amounts, uint256 deadline)
         external
         pure
         returns (bytes memory swapData)
     {
-        require(path.length == amount.length, ArraysLengthNotEquals());
+        require(path.length == amounts.length, "Arrays length mismatch");
 
-        // Encode path
+        // Encode the path
         bytes memory pathData;
         for (uint256 i = 0; i < path.length; i++) {
             pathData = abi.encodePacked(pathData, path[i]);
         }
 
-        // Encode amount
-        bytes memory amountData;
-        for (uint256 i = 0; i < amount.length; i++) {
-            amountData = abi.encodePacked(amountData, amount[i]);
+        // Encode the amounts
+        bytes memory amountsData;
+        for (uint256 i = 0; i < amounts.length; i++) {
+            amountsData = abi.encodePacked(amountsData, amounts[i]);
         }
 
-        // Combine everythings
-        swapData = abi.encodePacked(amountData, pathData);
+        // Combine everything
+        swapData = abi.encodePacked(pathData, amountsData, deadline);
     }
 
     /**
@@ -142,10 +142,10 @@ contract ABIEncoderDemo {
     function encodeFlashLoanData(address token, uint256 amount, bytes calldata callbackData)
         external
         pure
-        returns (bytes32 flashData)
+        returns (bytes memory flashData)
     {
         // Create unique identifier
-        flashData = keccak256(abi.encodePacked(token, amount, amount, callbackData, "FLASH_LOAN_V1"));
+        flashData = abi.encodePacked(token, amount, amount, callbackData, "FLASH_LOAN_V1");
     }
 
     /**
@@ -186,7 +186,6 @@ contract ABIEncoderDemo {
         userHash = keccak256(data);
     }
 
-
     /**
      * @dev Encodes data for a yield farming strategy
      * @param strategyName Name of the strategy
@@ -194,37 +193,32 @@ contract ABIEncoderDemo {
      * @param weights Array of weights for each pool
      * @return strategyData Encoded strategy data
      */
-    function encodeYieldStrategy(
-        string calldata strategyName,
-        address[] calldata pools,
-        uint256[] calldata weights
-    ) external pure returns (bytes memory strategyData) {
+    function encodeYieldStrategy(string calldata strategyName, address[] calldata pools, uint256[] calldata weights)
+        external
+        pure
+        returns (bytes memory strategyData)
+    {
         require(pools.length == weights.length, "Arrays length mismatch");
-        
+
         // Encode strategy name
         bytes memory nameData = abi.encodePacked(strategyName);
-        
+
         // Encode pools
         bytes memory poolsData;
-        for (uint i = 0; i < pools.length; i++) {
+        for (uint256 i = 0; i < pools.length; i++) {
             poolsData = abi.encodePacked(poolsData, pools[i]);
         }
-        
+
         // Encode weights
         bytes memory weightsData;
-        for (uint i = 0; i < weights.length; i++) {
+        for (uint256 i = 0; i < weights.length; i++) {
             weightsData = abi.encodePacked(weightsData, weights[i]);
         }
-        
+
         // Combine everything
-        strategyData = abi.encodePacked(
-            nameData,
-            poolsData,
-            weightsData,
-            "YIELD_STRATEGY_V1"
-        );
+        strategyData = abi.encodePacked(nameData, poolsData, weightsData, "YIELD_STRATEGY_V1");
     }
-    
+
     /**
      * @dev Demonstrates encoding data for a cross-chain bridge
      * @param sourceChain Source chain
@@ -241,16 +235,9 @@ contract ABIEncoderDemo {
         uint256 amount,
         address recipient
     ) external pure returns (bytes memory bridgeData) {
-        bridgeData = abi.encodePacked(
-            sourceChain,
-            targetChain,
-            token,
-            amount,
-            recipient,
-            "CROSS_CHAIN_BRIDGE"
-        );
+        bridgeData = abi.encodePacked(sourceChain, targetChain, token, amount, recipient, "CROSS_CHAIN_BRIDGE");
     }
-    
+
     /**
      * @dev Creates a unique identifier for a DeFi transaction
      * @param txType Transaction type
@@ -259,23 +246,14 @@ contract ABIEncoderDemo {
      * @param nonce Unique nonce
      * @return txId Unique transaction identifier
      */
-    function createDeFiTransactionId(
-        string calldata txType,
-        address user,
-        uint256 timestamp,
-        uint256 nonce
-    ) external pure returns (bytes32 txId) {
-        txId = keccak256(
-            abi.encodePacked(
-                txType,
-                user,
-                timestamp,
-                nonce,
-                "DEFI_TX"
-            )
-        );
+    function createDeFiTransactionId(string calldata txType, address user, uint256 timestamp, uint256 nonce)
+        external
+        pure
+        returns (bytes32 txId)
+    {
+        txId = keccak256(abi.encodePacked(txType, user, timestamp, nonce, "DEFI_TX"));
     }
-    
+
     /**
      * @dev Encodes data for a stop loss order
      * @param user User address
@@ -285,23 +263,14 @@ contract ABIEncoderDemo {
      * @param triggerPrice Trigger price
      * @return stopLossData Encoded order data
      */
-    function encodeStopLossOrder(
-        address user,
-        address token,
-        uint256 amount,
-        uint256 stopPrice,
-        uint256 triggerPrice
-    ) external pure returns (bytes memory stopLossData) {
-        stopLossData = abi.encodePacked(
-            user,
-            token,
-            amount,
-            stopPrice,
-            triggerPrice,
-            "STOP_LOSS_ORDER"
-        );
+    function encodeStopLossOrder(address user, address token, uint256 amount, uint256 stopPrice, uint256 triggerPrice)
+        external
+        pure
+        returns (bytes memory stopLossData)
+    {
+        stopLossData = abi.encodePacked(user, token, amount, stopPrice, triggerPrice, "STOP_LOSS_ORDER");
     }
-    
+
     /**
      * @dev Encodes data for a take profit order
      * @param user User address
@@ -310,21 +279,14 @@ contract ABIEncoderDemo {
      * @param takeProfitPrice Take profit price
      * @return takeProfitData Encoded order data
      */
-    function encodeTakeProfitOrder(
-        address user,
-        address token,
-        uint256 amount,
-        uint256 takeProfitPrice
-    ) external pure returns (bytes memory takeProfitData) {
-        takeProfitData = abi.encodePacked(
-            user,
-            token,
-            amount,
-            takeProfitPrice,
-            "TAKE_PROFIT_ORDER"
-        );
+    function encodeTakeProfitOrder(address user, address token, uint256 amount, uint256 takeProfitPrice)
+        external
+        pure
+        returns (bytes memory takeProfitData)
+    {
+        takeProfitData = abi.encodePacked(user, token, amount, takeProfitPrice, "TAKE_PROFIT_ORDER");
     }
-    
+
     /**
      * @dev Encodes data for a trailing stop order
      * @param user User address
@@ -342,14 +304,7 @@ contract ABIEncoderDemo {
         uint256 activationPrice
     ) external pure returns (bytes memory trailingStopData) {
         trailingStopData = abi.encodePacked(
-            user,
-            token,
-            amount,
-            trailingPercent,
-            activationPrice,
-            "TRAILING_STOP_ORDER"
+            user, token, amount, trailingPercent, activationPrice, "TRAILING_STOP_ORDER"
         );
     }
-
-
 }
